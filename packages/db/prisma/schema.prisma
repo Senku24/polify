@@ -1,0 +1,430 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres", "postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
+}
+
+// ───────────────────────── Better Auth ─────────────────────────
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  analyses      AnalysisRequest[]
+  uploads       Upload[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum Venue {
+  polymarket
+  kalshi
+}
+
+enum InputKind {
+  url
+  upload
+}
+
+enum AnalysisState {
+  queued
+  resolving
+  needs_selection
+  researching
+  pricing
+  ready
+  blocked
+  failed
+}
+
+enum MarketStatus {
+  open
+  closed
+  resolved
+  unknown
+}
+
+enum Verdict {
+  YES
+  NO
+  PASS
+  RESEARCH_ONLY
+}
+
+enum JobStatus {
+  pending
+  running
+  done
+  dead
+  cancelled
+}
+
+// ───────────────────────── Intake ─────────────────────────
+
+model Upload {
+  id        String    @id @default(cuid())
+  ownerId   String
+  owner     User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  objectKey String    @unique
+  mime      String
+  width     Int
+  height    Int
+  bytes     Int
+  sha256    String
+  expiresAt DateTime
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([ownerId])
+  @@index([expiresAt, deletedAt])
+}
+
+model AnalysisRequest {
+  id               String        @id @default(cuid())
+  ownerId          String
+  owner            User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  inputKind        InputKind
+  inputUrl         String?
+  uploadId         String?
+  quantity         Int
+  state            AnalysisState @default(queued)
+  stage            String?
+  version          Int           @default(1)
+  attemptCount     Int           @default(0)
+  selectedMarketId String?
+  selectedMarket   Market?       @relation(fields: [selectedMarketId], references: [id])
+  ruleVersionId    String?
+  ruleVersion      RuleVersion?  @relation(fields: [ruleVersionId], references: [id])
+  idempotencyKey   String
+  payloadHash      String
+  errorCode        String?
+  errorMessage     String?
+  recoveryAction   String?
+  /// Vision extraction output for screenshot inputs (no raw image).
+  extraction       Json?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  candidates AnalysisCandidate[]
+  revisions  ReportRevision[]
+
+  @@unique([ownerId, idempotencyKey])
+  @@index([ownerId, createdAt])
+  @@index([state])
+}
+
+// ───────────────────────── Markets & rules ─────────────────────────
+
+model Market {
+  id         String       @id @default(cuid())
+  venue      Venue
+  nativeId   String
+  eventId    String?
+  question   String
+  outcomeLabel String?
+  /// Polymarket: CLOB token IDs. Kalshi: the market ticker (both sides share it).
+  yesOutcomeId String
+  noOutcomeId  String
+  /// What each side means, e.g. "Yes"/"No" or "Over"/"Under".
+  yesLabel   String       @default("Yes")
+  noLabel    String       @default("No")
+  tickSize   String       @default("0.01")
+  deadline   DateTime?
+  timezone   String       @default("UTC")
+  status     MarketStatus @default(unknown)
+  standardBinary    Boolean @default(true)
+  unsupportedReason String?
+  url        String
+  rulesUrl   String?
+  /// Venue lookup keys (Polymarket slugs, Kalshi series/event tickers).
+  meta       Json         @default("{}")
+  updatedAt  DateTime     @updatedAt
+  createdAt  DateTime     @default(now())
+
+  ruleVersions RuleVersion[]
+  candidates   AnalysisCandidate[]
+  requests     AnalysisRequest[]
+  forecasts    Forecast[]
+  quotes       QuoteSnapshot[]
+  resolutions  Resolution[]
+
+  @@unique([venue, nativeId])
+  @@index([eventId])
+}
+
+/// Immutable: a new row is written whenever rule text changes.
+model RuleVersion {
+  id                  String    @id @default(cuid())
+  marketId            String
+  market              Market    @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  ruleText            String
+  ruleHash            String
+  settlementAuthority String?
+  deadline            DateTime?
+  timezone            String
+  status              MarketStatus
+  retrievedAt         DateTime
+
+  forecasts Forecast[]
+  requests  AnalysisRequest[]
+
+  @@unique([marketId, ruleHash])
+}
+
+/// Locally indexed venue catalog used for screenshot matching.
+model CatalogEntry {
+  id           String    @id @default(cuid())
+  venue        Venue
+  nativeId     String
+  eventId      String?
+  title        String
+  outcomeLabel String?
+  deadline     DateTime?
+  threshold    Decimal?  @db.Decimal(24, 8)
+  unit         String?
+  status       MarketStatus @default(open)
+  url          String
+  syncedAt     DateTime  @default(now())
+
+  @@unique([venue, nativeId])
+  @@index([venue, deadline])
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model AnalysisCandidate {
+  id                    String          @id @default(cuid())
+  requestId             String
+  request               AnalysisRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestVersion        Int
+  marketId              String
+  market                Market          @relation(fields: [marketId], references: [id])
+  matchEvidence         Json
+  conflictingQualifiers Json            @default("[]")
+  createdAt             DateTime        @default(now())
+
+  @@index([requestId, requestVersion])
+}
+
+// ───────────────────────── Research ─────────────────────────
+
+model Forecast {
+  id                String      @id @default(cuid())
+  marketId          String
+  market            Market      @relation(fields: [marketId], references: [id])
+  ruleVersionId     String
+  ruleVersion       RuleVersion @relation(fields: [ruleVersionId], references: [id])
+  evidenceCutoff    DateTime
+  modelId           String
+  promptVersion     String
+  pYes              Decimal?    @db.Decimal(18, 8)
+  pLow              Decimal?    @db.Decimal(18, 8)
+  pHigh             Decimal?    @db.Decimal(18, 8)
+  abstainReason     String?
+  rationale         String
+  contraryEvidence  Json        @default("[]")
+  missingInfo       Json        @default("[]")
+  evidenceQuality   String?
+  citationFailures  Int         @default(0)
+  costUsd           Decimal     @default(0) @db.Decimal(12, 6)
+  cacheKey          String
+  createdAt         DateTime    @default(now())
+
+  evidence  Evidence[]
+  claims    Claim[]
+  revisions ReportRevision[]
+
+  @@index([cacheKey, createdAt])
+  @@index([marketId])
+}
+
+model Evidence {
+  id           String    @id @default(cuid())
+  forecastId   String
+  forecast     Forecast  @relation(fields: [forecastId], references: [id], onDelete: Cascade)
+  /// Label shown to the model and in citations, e.g. "E3".
+  sourceId     String
+  title        String
+  publisher    String?
+  url          String
+  canonicalUrl String
+  publishedAt  DateTime?
+  retrievedAt  DateTime
+  passage      String
+  clusterKey   String
+
+  claimLinks ClaimEvidence[]
+
+  @@unique([forecastId, sourceId])
+}
+
+model Claim {
+  id         String          @id @default(cuid())
+  forecastId String
+  forecast   Forecast        @relation(fields: [forecastId], references: [id], onDelete: Cascade)
+  text       String
+  stance     String          @default("support")
+  flagged    Boolean         @default(false)
+  links      ClaimEvidence[]
+}
+
+model ClaimEvidence {
+  claimId    String
+  claim      Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  evidenceId String
+  evidence   Evidence @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([claimId, evidenceId])
+}
+
+// ───────────────────────── Pricing & reports ─────────────────────────
+
+model QuoteSnapshot {
+  id         String       @id @default(cuid())
+  marketId   String
+  market     Market       @relation(fields: [marketId], references: [id])
+  observedAt DateTime
+  venueTime  DateTime?
+  status     MarketStatus
+  /// NormalizedBook (decimal strings, USD per contract).
+  book       Json
+  /// FeeSchedule.
+  fees       Json
+  createdAt  DateTime     @default(now())
+
+  revisions ReportRevision[]
+}
+
+model ReportRevision {
+  id            String          @id @default(cuid())
+  requestId     String
+  request       AnalysisRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  revision      Int
+  forecastId    String
+  forecast      Forecast        @relation(fields: [forecastId], references: [id])
+  quoteId       String?
+  quote         QuoteSnapshot?  @relation(fields: [quoteId], references: [id])
+  quantity      Int
+  policyVersion String
+  /// Snapshot of the policy parameters used, for exact replay.
+  policy        Json
+  verdict       Verdict
+  /// SideBreakdown[] for YES and NO.
+  sides         Json
+  reasons       Json            @default("[]")
+  /// Idempotency key of the reprice call that produced this revision, if any.
+  repriceKey    String?
+  createdAt     DateTime        @default(now())
+
+  @@unique([requestId, revision])
+  @@unique([requestId, repriceKey])
+}
+
+model Resolution {
+  id          String   @id @default(cuid())
+  marketId    String
+  market      Market   @relation(fields: [marketId], references: [id])
+  outcome     String
+  payoutYes   Decimal? @db.Decimal(18, 8)
+  settledAt   DateTime
+  source      String
+  corrections Json     @default("[]")
+  createdAt   DateTime @default(now())
+
+  @@unique([marketId])
+}
+
+// ───────────────────────── Queue & ops ─────────────────────────
+
+model Job {
+  id          String    @id @default(cuid())
+  kind        String
+  payload     Json
+  /// Dedupe key: at most one live job per key.
+  dedupeKey   String?   @unique
+  status      JobStatus @default(pending)
+  runAt       DateTime  @default(now())
+  leaseUntil  DateTime?
+  leasedBy    String?
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, runAt])
+}
+
+model ProviderCall {
+  id        String   @id @default(cuid())
+  jobId     String?
+  requestId String?
+  provider  String
+  operation String
+  latencyMs Int
+  costUsd   Decimal  @default(0) @db.Decimal(12, 6)
+  ok        Boolean
+  errorCode String?
+  createdAt DateTime @default(now())
+
+  @@index([provider, createdAt])
+}

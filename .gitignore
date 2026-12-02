@@ -1,0 +1,13 @@
+node_modules/
+.npm-cache/
+.next/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.claude/worktrees/
+packages/db/generated/
+*.tsbuildinfo

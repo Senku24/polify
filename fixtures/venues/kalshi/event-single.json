@@ -1,0 +1,113 @@
+{
+ "event": {
+  "event_ticker": "KXELONMARS-99",
+  "series_ticker": "KXELONMARS",
+  "title": "Will Elon Musk visit Mars in his lifetime?",
+  "sub_title": "Before 2099",
+  "mutually_exclusive": false,
+  "category": "Science and Technology",
+  "settlement_sources": [
+   {
+    "name": "The Guardian",
+    "url": "https://www.theguardian.com"
+   },
+   {
+    "name": "local news outlets with verifiable mastheads in <area>",
+    "url": "https://kalshi.com/"
+   },
+   {
+    "name": "official social media accounts of <person> or their official representatives",
+    "url": "https://kalshi.com/"
+   },
+   {
+    "name": "official government sources of <area>",
+    "url": "https://kalshi.com/"
+   },
+   {
+    "name": "official representatives or offices of <person>",
+    "url": "https://kalshi.com/"
+   },
+   {
+    "name": "The New York Times",
+    "url": "https://www.nytimes.com"
+   },
+   {
+    "name": "the Associated Press",
+    "url": "https://www.ap.org"
+   },
+   {
+    "name": "Reuters",
+    "url": "https://www.reuters.com"
+   },
+   {
+    "name": "Politico",
+    "url": "https://www.politico.com"
+   },
+   {
+    "name": "Semafor",
+    "url": "https://www.semafor.com/"
+   },
+   {
+    "name": "The Information",
+    "url": "https://www.theinformation.com/"
+   },
+   {
+    "name": "The Washington Post",
+    "url": "https://www.washingtonpost.com/"
+   },
+   {
+    "name": "The Wall Street Journal",
+    "url": "https://www.wsj.com"
+   },
+   {
+    "name": "CNN",
+    "url": "https://www.cnn.com"
+   },
+   {
+    "name": "Fox News",
+    "url": "https://www.foxnews.com/"
+   },
+   {
+    "name": "MSNBC",
+    "url": "https://www.msnbc.com"
+   },
+   {
+    "name": "CNBC",
+    "url": "https://www.cnbc.com"
+   }
+  ],
+  "strike_period": "",
+  "markets": [
+   {
+    "ticker": "KXELONMARS-99",
+    "event_ticker": "KXELONMARS-99",
+    "market_type": "binary",
+    "title": "Will Elon Musk visit Mars before Aug 1, 2099?",
+    "yes_sub_title": "Mars",
+    "no_sub_title": "Mars",
+    "status": "active",
+    "close_time": "2099-08-01T04:59:00Z",
+    "expected_expiration_time": "2099-08-01T15:00:00Z",
+    "latest_expiration_time": "2099-08-08T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "linear_cent",
+    "price_ranges": [
+     {
+      "end": "1.0000",
+      "start": "0.0000",
+      "step": "0.0100"
+     }
+    ],
+    "rules_primary": "If Elon Musk visits Mars before the earlier of his death or Aug 1, 2099, then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.1000",
+    "yes_ask_dollars": "0.1200",
+    "no_bid_dollars": "0.8800",
+    "no_ask_dollars": "0.9000",
+    "settlement_value_dollars": null
+   }
+  ]
+ }
+}

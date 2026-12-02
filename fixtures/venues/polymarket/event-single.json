@@ -1,0 +1,47 @@
+[
+ {
+  "id": "1034268",
+  "slug": "another-fed-rate-hike-in-2026",
+  "title": "Another Fed rate hike in 2026?",
+  "description": "This market will resolve to \u201cYes\u201d if the upper bound of the target federal funds rate is increased at any point between September 17, 2026 and the completion of the Fed's December 2026 meeting, currently scheduled for December 8 to 9, 2026, inclusive of any rate hike announced as a result of the December meeting. Otherwise, this market will resolve to \u201cNo\u201d.\n\nAny change to the target federal funds rate announced at the conclusion of the September 15 to 16, 2026 FOMC meeting will not count toward this market. Emergency rate hikes announced on or after September 17, 2026 will qualify.\n\nThis market may not resolve to \"No\" until the Fed has released its rate change decision following its December meeting.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+  "endDate": "2026-12-10T04:59:00Z",
+  "negRisk": false,
+  "resolutionSource": "",
+  "active": true,
+  "closed": false,
+  "markets": [
+   {
+    "id": "4620900",
+    "slug": "another-fed-rate-hike-in-2026",
+    "question": "Another Fed rate hike in 2026?",
+    "conditionId": "0x9b1a03b41a1a68c209e9c3caf3d8af3f878420d6dbe8cb8afffd66049e73b114",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "outcomePrices": "[\"0.9885\", \"0.0115\"]",
+    "clobTokenIds": "[\"834988939366537589681339435844742816680296103724655311351481456389958777625\", \"51699731593220798404378104978434018325263546766663573208722653674626387696963\"]",
+    "endDate": "2026-12-10T04:59:00Z",
+    "active": true,
+    "closed": false,
+    "acceptingOrders": true,
+    "enableOrderBook": true,
+    "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+    "description": "This market will resolve to \u201cYes\u201d if the upper bound of the target federal funds rate is increased at any point between September 17, 2026 and the completion of the Fed's December 2026 meeting, currently scheduled for December 8 to 9, 2026, inclusive of any rate hike announced as a result of the December meeting. Otherwise, this market will resolve to \u201cNo\u201d.\n\nAny change to the target federal funds rate announced at the conclusion of the September 15 to 16, 2026 FOMC meeting will not count toward this market. Emergency rate hikes announced on or after September 17, 2026 will qualify.\n\nThis market may not resolve to \"No\" until the Fed has released its rate change decision following its December meeting.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+    "groupItemTitle": null,
+    "orderPriceMinTickSize": 0.001,
+    "feesEnabled": true,
+    "feeType": "economics_fees",
+    "feeSchedule": {
+     "exponent": 1,
+     "rate": 0.01,
+     "takerOnly": true,
+     "rebateRate": 0.25
+    },
+    "negRisk": false,
+    "umaResolutionStatuses": "[]",
+    "resolvedBy": "0x65070BE91477460D8A7AeEb94ef92fe056C2f2A7",
+    "bestBid": 0.988,
+    "bestAsk": 0.989,
+    "lastTradePrice": 0.989
+   }
+  ]
+ }
+]

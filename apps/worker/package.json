@@ -1,0 +1,21 @@
+{
+  "name": "@polify/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "bun --env-file=../../.env src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@polify/adapters": "workspace:*",
+    "@polify/config": "workspace:*",
+    "@polify/core": "workspace:*",
+    "@polify/db": "workspace:*",
+    "@polify/domain": "workspace:*",
+    "@polify/providers": "workspace:*",
+    "@polify/queue": "workspace:*",
+    "@polify/schemas": "workspace:*"
+  }
+}

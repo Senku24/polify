@@ -1,0 +1,40 @@
+[
+ {
+  "id": "3215005",
+  "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+  "question": "Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?",
+  "conditionId": "0xb9aee520bf51ac5f00b5c43e54ef9245bc9fcdef866ce8a33025f9a441cc651d",
+  "outcomes": "[\"Yes\", \"No\"]",
+  "outcomePrices": "[\"0.0015\", \"0.9985\"]",
+  "clobTokenIds": "[\"17640596861394454242836532536014033416733783473450136742726948856144855149507\", \"104236736263775307891497202874191911203963566711959725788584750440530976742193\"]",
+  "endDate": "2026-12-09T23:59:00Z",
+  "active": true,
+  "closed": false,
+  "acceptingOrders": true,
+  "enableOrderBook": true,
+  "resolutionSource": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC\u2019s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC\u2019s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+  "groupItemTitle": "50+ bps decrease",
+  "orderPriceMinTickSize": 0.001,
+  "feesEnabled": true,
+  "feeType": "economics_fees",
+  "feeSchedule": {
+   "exponent": 1,
+   "rate": 0.01,
+   "takerOnly": true,
+   "rebateRate": 0.25
+  },
+  "negRisk": true,
+  "umaResolutionStatuses": "[]",
+  "resolvedBy": "0x69c47De9D4D3Dad79590d61b9e05918E03775f24",
+  "bestBid": 0.001,
+  "bestAsk": 0.002,
+  "lastTradePrice": 0.001,
+  "events": [
+   {
+    "slug": "fed-decision-in-december-20260729232808632",
+    "id": "770450"
+   }
+  ]
+ }
+]

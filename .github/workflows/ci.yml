@@ -1,0 +1,37 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: polify
+          POSTGRES_PASSWORD: polify
+          POSTGRES_DB: polify_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U polify" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://polify:polify@localhost:5432/polify_test
+      TEST_DATABASE_URL: postgresql://polify:polify@localhost:5432/polify_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+      - run: bun install --frozen-lockfile
+      - run: bun run db:generate
+      - run: cd packages/db && bunx prisma migrate deploy
+      - name: Fail if schema.prisma has changes without a migration
+        run: |
+          PGPASSWORD=polify psql -h localhost -U polify -d polify_test -c 'CREATE DATABASE polify_shadow'
+          cd packages/db && bunx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url postgresql://polify:polify@localhost:5432/polify_shadow --exit-code
+      - run: bun run typecheck
+      - run: bun test

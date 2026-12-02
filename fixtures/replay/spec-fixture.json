@@ -1,0 +1,19 @@
+{
+  "description": "Spec §5 replay fixture. Screenshot YES price $0.52 (historical context only). Expected PASS.",
+  "screenshotYesPrice": "0.52",
+  "quantity": 100,
+  "forecast": { "abstained": false, "pYes": "0.60", "low": "0.55", "high": "0.65" },
+  "fees": { "kind": "flat_total", "total": "1", "source": "fixture (illustrative)" },
+  "book": {
+    "yesAsks": [{ "price": "0.58", "size": "40" }, { "price": "0.60", "size": "60" }],
+    "noAsks": [{ "price": "0.41", "size": "500" }],
+    "yesBids": [{ "price": "0.59", "size": "500" }],
+    "noBids": [{ "price": "0.42", "size": "40" }, { "price": "0.40", "size": "60" }],
+    "tickSize": "0.01"
+  },
+  "expected": {
+    "verdict": "PASS",
+    "YES": { "entry": "0.592", "cost": "0.602", "pointEdge": "-0.002" },
+    "NO": { "cost": "0.42", "pointEdge": "-0.02" }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@polify/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "bun --env-file=../../.env src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@polify/adapters": "workspace:*",
+    "@polify/config": "workspace:*",
+    "@polify/core": "workspace:*",
+    "@polify/db": "workspace:*",
+    "@polify/domain": "workspace:*",
+    "@polify/queue": "workspace:*",
+    "@polify/schemas": "workspace:*",
+    "better-auth": "1",
+    "express": "5",
+    "zod": "4"
+  },
+  "devDependencies": {
+    "@types/express": "5"
+  }
+}

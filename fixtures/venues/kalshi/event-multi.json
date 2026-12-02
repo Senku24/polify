@@ -1,0 +1,323 @@
+{
+ "event": {
+  "event_ticker": "KXNEWPOPE-70",
+  "series_ticker": "KXNEWPOPE",
+  "title": "Who will the next Pope be?",
+  "sub_title": "Before 2070",
+  "mutually_exclusive": true,
+  "category": "Elections",
+  "settlement_sources": [
+   {
+    "name": "The New York Times",
+    "url": "https://www.nytimes.com/"
+   },
+   {
+    "name": "the Associated Press",
+    "url": "https://apnews.com/"
+   },
+   {
+    "name": "Reuters",
+    "url": "https://www.reuters.com/"
+   },
+   {
+    "name": "Axios",
+    "url": "https://www.axios.com/"
+   },
+   {
+    "name": "Politico",
+    "url": "https://www.politico.com/"
+   },
+   {
+    "name": "Semafor",
+    "url": "https://www.semafor.com/"
+   },
+   {
+    "name": "The Information",
+    "url": "https://www.theinformation.com/"
+   },
+   {
+    "name": "The Washington Post",
+    "url": "https://www.washingtonpost.com/"
+   },
+   {
+    "name": "The Wall Street Journal",
+    "url": "https://www.wsj.com/"
+   },
+   {
+    "name": "ABC",
+    "url": "https://abcnews.go.com/"
+   },
+   {
+    "name": "CBS",
+    "url": "https://www.cbsnews.com/"
+   },
+   {
+    "name": "CNN",
+    "url": "https://www.cnn.com/"
+   },
+   {
+    "name": "Fox News",
+    "url": "https://www.foxnews.com/"
+   },
+   {
+    "name": "MSNBC",
+    "url": "https://www.msnbc.com/"
+   },
+   {
+    "name": "Bloomberg News",
+    "url": "https://www.bloomberg.com/news"
+   },
+   {
+    "name": "NBC",
+    "url": "https://www.nbcnews.com/"
+   },
+   {
+    "name": "the Vatican",
+    "url": "https://www.vatican.va/"
+   }
+  ],
+  "strike_period": "",
+  "markets": [
+   {
+    "ticker": "KXNEWPOPE-70-PPIZ",
+    "event_ticker": "KXNEWPOPE-70",
+    "market_type": "binary",
+    "title": "Who will the next Pope be?",
+    "yes_sub_title": "Pierbattista Pizzaballa",
+    "no_sub_title": "Pierbattista Pizzaballa",
+    "status": "active",
+    "close_time": "2070-01-01T15:00:00Z",
+    "expected_expiration_time": "2070-01-01T15:00:00Z",
+    "latest_expiration_time": "2070-01-01T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "tapered_deci_cent",
+    "price_ranges": [
+     {
+      "end": "0.1000",
+      "start": "0.0000",
+      "step": "0.0010"
+     },
+     {
+      "end": "0.9000",
+      "start": "0.1000",
+      "step": "0.0100"
+     },
+     {
+      "end": "1.0000",
+      "start": "0.9000",
+      "step": "0.0010"
+     }
+    ],
+    "rules_primary": "If Pierbattista Pizzaballa becomes the first person elected Pope after Issuance and before Jan 1, 2070 (ET), then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.0300",
+    "yes_ask_dollars": "0.0450",
+    "no_bid_dollars": "0.9550",
+    "no_ask_dollars": "0.9700",
+    "settlement_value_dollars": null
+   },
+   {
+    "ticker": "KXNEWPOPE-70-PPAR",
+    "event_ticker": "KXNEWPOPE-70",
+    "market_type": "binary",
+    "title": "Who will the next Pope be?",
+    "yes_sub_title": "Pietro Parolin",
+    "no_sub_title": "Pietro Parolin",
+    "status": "active",
+    "close_time": "2070-01-01T15:00:00Z",
+    "expected_expiration_time": "2070-01-01T15:00:00Z",
+    "latest_expiration_time": "2070-01-01T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "tapered_deci_cent",
+    "price_ranges": [
+     {
+      "end": "0.1000",
+      "start": "0.0000",
+      "step": "0.0010"
+     },
+     {
+      "end": "0.9000",
+      "start": "0.1000",
+      "step": "0.0100"
+     },
+     {
+      "end": "1.0000",
+      "start": "0.9000",
+      "step": "0.0010"
+     }
+    ],
+    "rules_primary": "If Pietro Parolin becomes the first person elected Pope after Issuance and before Jan 1, 2070 (ET), then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.0400",
+    "yes_ask_dollars": "0.0550",
+    "no_bid_dollars": "0.9450",
+    "no_ask_dollars": "0.9600",
+    "settlement_value_dollars": null
+   },
+   {
+    "ticker": "KXNEWPOPE-70-FAMB",
+    "event_ticker": "KXNEWPOPE-70",
+    "market_type": "binary",
+    "title": "Who will the next Pope be?",
+    "yes_sub_title": "Fridolin Ambongo",
+    "no_sub_title": "Fridolin Ambongo",
+    "status": "active",
+    "close_time": "2070-01-01T15:00:00Z",
+    "expected_expiration_time": "2070-01-01T15:00:00Z",
+    "latest_expiration_time": "2070-01-01T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "tapered_deci_cent",
+    "price_ranges": [
+     {
+      "end": "0.1000",
+      "start": "0.0000",
+      "step": "0.0010"
+     },
+     {
+      "end": "0.9000",
+      "start": "0.1000",
+      "step": "0.0100"
+     },
+     {
+      "end": "1.0000",
+      "start": "0.9000",
+      "step": "0.0010"
+     }
+    ],
+    "rules_primary": "If Fridolin Ambongo becomes the first person elected Pope after Issuance and before Jan 1, 2070 (ET), then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.0200",
+    "yes_ask_dollars": "0.0330",
+    "no_bid_dollars": "0.9670",
+    "no_ask_dollars": "0.9800",
+    "settlement_value_dollars": null
+   },
+   {
+    "ticker": "KXNEWPOPE-70-LANT",
+    "event_ticker": "KXNEWPOPE-70",
+    "market_type": "binary",
+    "title": "Who will the next Pope be?",
+    "yes_sub_title": "Luis Antonio Tagle",
+    "no_sub_title": "Luis Antonio Tagle",
+    "status": "active",
+    "close_time": "2070-01-01T15:00:00Z",
+    "expected_expiration_time": "2070-01-01T15:00:00Z",
+    "latest_expiration_time": "2070-01-01T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "tapered_deci_cent",
+    "price_ranges": [
+     {
+      "end": "0.1000",
+      "start": "0.0000",
+      "step": "0.0010"
+     },
+     {
+      "end": "0.9000",
+      "start": "0.1000",
+      "step": "0.0100"
+     },
+     {
+      "end": "1.0000",
+      "start": "0.9000",
+      "step": "0.0010"
+     }
+    ],
+    "rules_primary": "If Luis Antonio Tagle becomes the first person elected Pope after Issuance and before Jan 1, 2070 (ET), then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.0610",
+    "yes_ask_dollars": "0.0690",
+    "no_bid_dollars": "0.9310",
+    "no_ask_dollars": "0.9390",
+    "settlement_value_dollars": null
+   },
+   {
+    "ticker": "KXNEWPOPE-70-MZUP",
+    "event_ticker": "KXNEWPOPE-70",
+    "market_type": "binary",
+    "title": "Who will the next Pope be?",
+    "yes_sub_title": "Matteo Zuppi",
+    "no_sub_title": "Matteo Zuppi",
+    "status": "active",
+    "close_time": "2070-01-01T15:00:00Z",
+    "expected_expiration_time": "2070-01-01T15:00:00Z",
+    "latest_expiration_time": "2070-01-01T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "tapered_deci_cent",
+    "price_ranges": [
+     {
+      "end": "0.1000",
+      "start": "0.0000",
+      "step": "0.0010"
+     },
+     {
+      "end": "0.9000",
+      "start": "0.1000",
+      "step": "0.0100"
+     },
+     {
+      "end": "1.0000",
+      "start": "0.9000",
+      "step": "0.0010"
+     }
+    ],
+    "rules_primary": "If Matteo Zuppi becomes the first person elected Pope after Issuance and before Jan 1, 2070 (ET), then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.0200",
+    "yes_ask_dollars": "0.0390",
+    "no_bid_dollars": "0.9610",
+    "no_ask_dollars": "0.9800",
+    "settlement_value_dollars": null
+   },
+   {
+    "ticker": "KXNEWPOPE-70-PERD",
+    "event_ticker": "KXNEWPOPE-70",
+    "market_type": "binary",
+    "title": "Who will the next Pope be?",
+    "yes_sub_title": "Peter Erdo",
+    "no_sub_title": "Peter Erdo",
+    "status": "active",
+    "close_time": "2070-01-01T15:00:00Z",
+    "expected_expiration_time": "2070-01-01T15:00:00Z",
+    "latest_expiration_time": "2070-01-01T15:00:00Z",
+    "notional_value_dollars": "1.0000",
+    "price_level_structure": "tapered_deci_cent",
+    "price_ranges": [
+     {
+      "end": "0.1000",
+      "start": "0.0000",
+      "step": "0.0010"
+     },
+     {
+      "end": "0.9000",
+      "start": "0.1000",
+      "step": "0.0100"
+     },
+     {
+      "end": "1.0000",
+      "start": "0.9000",
+      "step": "0.0010"
+     }
+    ],
+    "rules_primary": "If Peter Erdo becomes the first person elected Pope after Issuance and before Jan 1, 2070 (ET), then the market resolves to Yes.",
+    "rules_secondary": " ",
+    "result": "",
+    "can_close_early": true,
+    "yes_bid_dollars": "0.0150",
+    "yes_ask_dollars": "0.0350",
+    "no_bid_dollars": "0.9650",
+    "no_ask_dollars": "0.9850",
+    "settlement_value_dollars": null
+   }
+  ]
+ }
+}
