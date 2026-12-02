@@ -13,7 +13,7 @@ const TITLE: Record<string, string> = {
   unreadable_image: "Image couldn't be read",
   no_screenshot_match: "No matching market",
   ambiguous_identity: "Too many possible contracts",
-  provider_unavailable: "Venue temporarily unavailable",
+  provider_unavailable: "A data provider is unavailable",
   rules_changed: "Rules changed",
   rate_limited: "Too many requests",
   internal: "Something went wrong",

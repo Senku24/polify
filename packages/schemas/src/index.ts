@@ -79,6 +79,7 @@ export type CreateAnalysisBody = z.infer<typeof CreateAnalysisBody>;
 
 export const SelectionBody = z.object({ candidateId: z.string().min(1) });
 export const RepriceBody = z.object({ quantity: Quantity });
+export type RepriceBody = z.infer<typeof RepriceBody>;
 
 /* ---------- books & fees ---------- */
 
@@ -161,6 +162,7 @@ export const SideBreakdown = z.object({
 export type SideBreakdown = z.infer<typeof SideBreakdown>;
 
 export const SourceDto = z.object({
+  /** Citation label shown to the model and the reader, e.g. "E3". */
   id: z.string(),
   title: z.string(),
   publisher: z.string().nullable(),
@@ -168,25 +170,45 @@ export const SourceDto = z.object({
   publishedAt: z.string().datetime().nullable(),
   retrievedAt: z.string().datetime(),
   passage: z.string(),
+  cited: z.boolean(),
 });
+export type SourceDto = z.infer<typeof SourceDto>;
 
 export const ClaimDto = z.object({
   text: z.string(),
   evidenceIds: z.array(z.string()),
+  stance: z.enum(["supports_yes", "supports_no", "context"]),
+  /** True when the claim cited no valid evidence: shown as unsupported. */
   flagged: z.boolean(),
 });
+export type ClaimDto = z.infer<typeof ClaimDto>;
 
 export const ReportDto = z.object({
   revision: z.number().int().positive(),
   verdict: Verdict,
   policyVersion: z.string(),
   quantity: z.number().int().positive(),
+  decidedAt: z.string().datetime(),
   contract: ContractSummary,
-  rules: z.object({ text: z.string(), hash: z.string(), settlementAuthority: z.string().nullable() }),
+  rules: z.object({
+    text: z.string(),
+    hash: z.string(),
+    settlementAuthority: z.string().nullable(),
+    retrievedAt: z.string().datetime(),
+  }),
   quote: z
-    .object({ observedAt: z.string().datetime(), feeAssumption: z.string(), stale: z.boolean() })
+    .object({
+      observedAt: z.string().datetime(),
+      venueTime: z.string().datetime().nullable(),
+      feeAssumption: z.string(),
+      marketStatus: z.enum(["open", "closed", "resolved", "unknown"]),
+      /** True once the quote is older than the policy's maximum age: the entry signal is suppressed. */
+      stale: z.boolean(),
+      staleAt: z.string().datetime(),
+    })
     .nullable(),
   forecast: z.object({
+    id: z.string(),
     probability: DecimalString.nullable(),
     low: DecimalString.nullable(),
     high: DecimalString.nullable(),
@@ -197,13 +219,27 @@ export const ReportDto = z.object({
     missingInformation: z.array(z.string()),
     claims: z.array(ClaimDto),
     abstainReason: z.string().nullable(),
+    modelId: z.string(),
+    promptVersion: z.string(),
   }),
   sides: z.array(SideBreakdown),
   reasons: z.array(ReasonCode),
   sources: z.array(SourceDto),
-  createdAt: z.string().datetime(),
+  limitations: z.array(z.string()),
 });
 export type ReportDto = z.infer<typeof ReportDto>;
+
+export const RevisionSummary = z.object({
+  revision: z.number().int().positive(),
+  verdict: Verdict,
+  quantity: z.number().int().positive(),
+  decidedAt: z.string().datetime(),
+  quoteObservedAt: z.string().datetime().nullable(),
+  evidenceCutoff: z.string().datetime(),
+  /** All-in cost per contract of the chosen side, if any. */
+  chosenCost: DecimalString.nullable(),
+});
+export type RevisionSummary = z.infer<typeof RevisionSummary>;
 
 const base = {
   id: z.string(),
@@ -226,7 +262,7 @@ export const AnalysisStatus = z.discriminatedUnion("state", [
     eventTitle: z.string().nullable(),
     candidates: z.array(CandidateDto),
   }),
-  z.object({ ...base, state: z.literal("ready"), report: ReportDto, revisions: z.array(z.number().int()) }),
+  z.object({ ...base, state: z.literal("ready"), report: ReportDto, history: z.array(RevisionSummary) }),
   z.object({
     ...base,
     state: z.literal("blocked"),

@@ -23,6 +23,7 @@ model User {
   accounts      Account[]
   analyses      AnalysisRequest[]
   uploads       Upload[]
+  researchEvents ResearchQuotaEvent[]
 
   @@map("user")
 }
@@ -151,6 +152,8 @@ model AnalysisRequest {
   stage            String?
   version          Int           @default(1)
   attemptCount     Int           @default(0)
+  /// Research passes started for this request (rules changes re-research; capped to avoid loops).
+  researchCycles   Int           @default(0)
   selectedMarketId String?
   selectedMarket   Market?       @relation(fields: [selectedMarketId], references: [id])
   ruleVersionId    String?
@@ -286,6 +289,8 @@ model Forecast {
   evidenceQuality   String?
   citationFailures  Int         @default(0)
   costUsd           Decimal     @default(0) @db.Decimal(12, 6)
+  /// Search queries issued, for traceability.
+  queries           Json        @default("[]")
   cacheKey          String
   createdAt         DateTime    @default(now())
 
@@ -373,6 +378,8 @@ model ReportRevision {
   reasons       Json            @default("[]")
   /// Idempotency key of the reprice call that produced this revision, if any.
   repriceKey    String?
+  /// The instant the decision was evaluated (quote age is measured against it).
+  decidedAt     DateTime
   createdAt     DateTime        @default(now())
 
   @@unique([requestId, revision])
@@ -427,4 +434,16 @@ model ProviderCall {
   createdAt DateTime @default(now())
 
   @@index([provider, createdAt])
+}
+
+/// One row per paid research pass (new request or refresh); drives the per-user hourly quota.
+model ResearchQuotaEvent {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  requestId String
+  kind      String
+  createdAt DateTime @default(now())
+
+  @@index([ownerId, createdAt])
 }

@@ -10,6 +10,13 @@ export const STAGES = {
   readingRules: "Reading resolution rules",
   venueRetry: "Venue temporarily unavailable — retrying",
   researchQueued: "Queued for research",
+  reusing: "Reusing recent research",
+  searching: "Searching sources",
+  reading: "Reading sources",
+  forecasting: "Writing the forecast",
+  researchRetry: "Research provider temporarily unavailable — retrying",
+  pricing: "Checking current prices",
+  rulesChanged: "Resolution rules changed — researching again",
 } as const;
 
 /** Every typed failure maps to exactly one recovery action shown in the UI. */
@@ -37,6 +44,7 @@ export interface TransitionData {
   errorMessage?: string | null;
   recoveryAction?: string | null;
   attemptCount?: number;
+  researchCycles?: number;
 }
 
 /**

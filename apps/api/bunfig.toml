@@ -1,0 +1,3 @@
+# Running `bun test` from this folder still uses the isolated test database.
+[test]
+preload = ["../../test/setup.ts"]

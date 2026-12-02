@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BlockedView } from "@/components/BlockedView";
 import { CandidatePicker } from "@/components/CandidatePicker";
 import { ContractCard } from "@/components/ContractCard";
+import { Report } from "@/components/Report";
 import { RulesPanel } from "@/components/RulesPanel";
 import { useAnalysis } from "@/lib/useAnalysis";
 
@@ -77,6 +78,8 @@ export default function AnalysisPage({ params }: { params: Promise<{ id: string 
           {status.rules && <RulesPanel rules={status.rules} />}
         </>
       )}
+
+      {status?.state === "ready" && <Report requestId={status.id} report={status.report} history={status.history} onChanged={refresh} />}
 
       {status && (status.state === "blocked" || status.state === "failed") && (
         <BlockedView requestId={status.id} error={status.error} onRetried={refresh} />

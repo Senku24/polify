@@ -3,6 +3,7 @@ import { createAdapters } from "@polify/adapters";
 import { prisma } from "@polify/db";
 import { claim } from "@polify/queue";
 import { FIXTURE_ADAPTER_CONFIG, fixtureFetch, pmMarket, pmMulti, type FixtureFetchOptions } from "../../../fixtures/venues/fixture-fetch";
+import { resetDb } from "./db";
 import { createAnalysis, getStatus, IntakeError, retryAnalysis, runResolve, selectCandidate } from "../src/index";
 
 const OWNER = "test-owner-a";
@@ -19,12 +20,7 @@ const ctx = (opts: FixtureFetchOptions = {}, attempt = 1, maxAttempts = 5) => ({
 let keyN = 0;
 const key = () => `test-key-${Date.now()}-${keyN++}`;
 
-async function reset() {
-  await prisma.job.deleteMany({});
-  await prisma.analysisRequest.deleteMany({});
-  await prisma.ruleVersion.deleteMany({});
-  await prisma.market.deleteMany({});
-}
+const reset = resetDb;
 
 beforeAll(async () => {
   await reset();

@@ -7,6 +7,7 @@ import {
   type FrozenRulesDto,
   type RecoveryAction,
 } from "@polify/schemas";
+import { loadRevision, reportDto, revisionHistory } from "./report";
 import { RECOVERY } from "./requests";
 
 export function contractSummary(m: Market): ContractSummary {
@@ -88,9 +89,12 @@ export async function getStatus(ownerId: string, id: string): Promise<AnalysisSt
       if (!r.selectedMarket) throw new Error(`request ${r.id} in ${r.state} without a market`);
       dto = { ...base, state: r.state, contract: contractSummary(r.selectedMarket), rules: rulesDto(r.ruleVersion) };
       break;
-    case "ready":
-      // Report revisions are built in Phase 2.
-      throw new Error("ready state not yet supported");
+    case "ready": {
+      const rev = await loadRevision(r.id);
+      if (!rev) throw new Error(`request ${r.id} is ready without a revision`);
+      dto = { ...base, state: r.state, report: reportDto(rev, new Date()), history: await revisionHistory(r.id) };
+      break;
+    }
     case "blocked":
     case "failed":
       dto = { ...base, state: r.state, error: errorOf(r) };

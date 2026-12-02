@@ -40,3 +40,16 @@ export async function selectCandidate(id: string, candidateId: string) {
 export async function retryAnalysis(id: string) {
   return parse<{ id: string }>(await fetch(`/api/analyses/${encodeURIComponent(id)}/retry`, { method: "POST" }));
 }
+
+export async function repriceAnalysis(id: string, quantity: number, idempotencyKey: string) {
+  const res = await fetch(`/api/analyses/${encodeURIComponent(id)}/reprice`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "idempotency-key": idempotencyKey },
+    body: JSON.stringify({ quantity }),
+  });
+  return parse<{ id: string; revision: number }>(res);
+}
+
+export async function refreshAnalysis(id: string) {
+  return parse<{ id: string }>(await fetch(`/api/analyses/${encodeURIComponent(id)}/refresh`, { method: "POST" }));
+}

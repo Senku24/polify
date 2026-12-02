@@ -1,6 +1,17 @@
 import { createAdapters } from "@polify/adapters";
 import { loadEnv } from "@polify/config";
-import { blockData, runResolve, transition } from "@polify/core";
+import {
+  blockData,
+  policyFromEnv,
+  researchSettingsFromEnv,
+  runPrice,
+  runResearch,
+  runResolve,
+  transition,
+  type PriceJobPayload,
+  type ResearchJobPayload,
+} from "@polify/core";
+import { createProviders } from "@polify/providers";
 import { prisma } from "@polify/db";
 import { reapExhausted, runWorker, type JobHandler, type JobKind } from "@polify/queue";
 import { hostname } from "node:os";
@@ -13,6 +24,13 @@ const adapters = createAdapters({
   kalshiApiUrl: env.KALSHI_API_URL,
 });
 
+const providers = createProviders(env);
+const policy = policyFromEnv(env);
+const research = researchSettingsFromEnv(env);
+if (providers.missing.length) {
+  console.warn(JSON.stringify({ level: "warn", msg: "research providers not configured; research requests will be blocked", missing: providers.missing }));
+}
+
 const requestIdOf = (payload: unknown): string => {
   const id = (payload as { requestId?: unknown })?.requestId;
   if (typeof id !== "string") throw new Error("job payload missing requestId");
@@ -23,6 +41,16 @@ const requestIdOf = (payload: unknown): string => {
 const handlers: Partial<Record<JobKind, JobHandler>> = {
   "analysis.resolve": (job) =>
     runResolve(requestIdOf(job.payload), { adapters, attempt: job.attempts, maxAttempts: job.maxAttempts }),
+  "analysis.research": (job) =>
+    runResearch(job.payload as unknown as ResearchJobPayload, {
+      providers,
+      settings: research,
+      attempt: job.attempts,
+      maxAttempts: job.maxAttempts,
+      jobId: job.id,
+    }),
+  "analysis.price": (job) =>
+    runPrice(job.payload as unknown as PriceJobPayload, { adapters, policy, attempt: job.attempts, maxAttempts: job.maxAttempts }),
 };
 
 /**

@@ -2,10 +2,11 @@ import { parseVenueUrl } from "@polify/adapters";
 import { prisma, type AnalysisRequest } from "@polify/db";
 import { enqueue } from "@polify/queue";
 import type { CreateAnalysisBody } from "@polify/schemas";
+import { chargeResearch } from "./actions";
 import { isUniqueViolation, payloadHash, STAGES, transition } from "./requests";
 
 export class IntakeError extends Error {
-  constructor(readonly status: 400 | 404 | 409 | 501, readonly code: string, message: string) {
+  constructor(readonly status: 400 | 404 | 409 | 429 | 501 | 503, readonly code: string, message: string) {
     super(message);
   }
 }
@@ -28,7 +29,12 @@ const resolveJob = (requestId: string, version: number) =>
  * request; same key with a different payload is a 409. The request row and its
  * first job are written in one transaction.
  */
-export async function createAnalysis(ownerId: string, body: CreateAnalysisBody, idempotencyKey: string): Promise<CreateResult> {
+export async function createAnalysis(
+  ownerId: string,
+  body: CreateAnalysisBody,
+  idempotencyKey: string,
+  opts: { researchPerHour?: number } = {},
+): Promise<CreateResult> {
   if (!/^[\w-]{8,128}$/.test(idempotencyKey)) {
     throw new IntakeError(400, "invalid_idempotency_key", "Idempotency-Key must be 8–128 URL-safe characters");
   }
@@ -65,6 +71,7 @@ export async function createAnalysis(ownerId: string, body: CreateAnalysisBody, 
         },
         select: { id: true, state: true, version: true },
       });
+      await chargeResearch(tx, ownerId, created.id, "create", opts.researchPerHour ?? Infinity);
       await enqueue(tx, resolveJob(created.id, created.version));
       return created;
     });

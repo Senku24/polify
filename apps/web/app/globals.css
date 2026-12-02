@@ -90,3 +90,38 @@ input[aria-invalid="true"] { border-color: var(--no); }
   .facts { grid-template-columns: 1fr; gap: 2px; }
   .facts dd { margin-bottom: 8px; }
 }
+
+/* ---------- report ---------- */
+h3 { font-size: 1rem; margin: 0; }
+ul { margin: 0; padding-left: 20px; }
+li + li { margin-top: 4px; }
+.decision { border-width: 2px; }
+.decision-yes { border-color: var(--yes); }
+.decision-no { border-color: var(--no); }
+.verdict { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 800; letter-spacing: .04em; color: #fff; }
+.verdict-yes { background: var(--yes); }
+.verdict-no { background: var(--no); }
+.verdict-pass { background: var(--pass); }
+.notice { padding: 10px 12px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); }
+.reasons li::marker { color: var(--muted); }
+.actions-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.actions-row > div { flex: 0 1 180px; }
+.actions-row label { margin-top: 0; }
+.table-wrap { overflow-x: auto; }
+table.econ { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+table.econ th, table.econ td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.econ th[scope="row"], table.econ thead th:first-child { text-align: left; font-weight: 500; color: var(--muted); white-space: normal; }
+table.econ thead th { font-weight: 700; }
+table.econ tr[aria-current="true"] th, table.econ tr[aria-current="true"] td { font-weight: 700; }
+.claims .cite { margin-left: 2px; font-size: .85em; text-decoration: none; }
+.claims .flagged { color: var(--muted); }
+.sources { display: flex; flex-direction: column; gap: 8px; }
+details.source { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+details.source[open] { background: var(--bg); }
+details.source summary { cursor: pointer; }
+details.source:target { border-color: var(--accent); }
+.passage { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid var(--border); white-space: pre-wrap; font-size: .92rem; }
+@media (max-width: 640px) {
+  table.econ { font-size: .85rem; }
+  table.econ th, table.econ td { padding: 6px 4px; }
+}

@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@polify/config": "workspace:*",
     "zod": "4"
   }

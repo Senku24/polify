@@ -14,8 +14,11 @@
   "dependencies": {
     "@polify/adapters": "workspace:*",
     "@polify/config": "workspace:*",
+    "@polify/domain": "workspace:*",
+    "@polify/providers": "workspace:*",
     "@polify/db": "workspace:*",
     "@polify/queue": "workspace:*",
-    "@polify/schemas": "workspace:*"
+    "@polify/schemas": "workspace:*",
+    "zod": "4"
   }
 }
