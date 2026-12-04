@@ -11,8 +11,11 @@
   },
   "dependencies": {
     "@polify/schemas": "workspace:*",
+    "allo-font": "^1.2.3",
     "better-auth": "1",
+    "motion": "^14.14.0",
     "next": "15",
+    "nucleo-ui-essential-fill-duo-18": "^1.1.7",
     "react": "19",
     "react-dom": "19"
   },

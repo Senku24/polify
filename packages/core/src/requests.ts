@@ -6,17 +6,17 @@ import type { ErrorCode, RecoveryAction } from "@polify/schemas";
 export const STAGES = {
   queued: "Queued",
   identifying: "Identifying the contract",
-  awaitingChoice: "Waiting for you to choose a contract",
+  awaitingChoice: "Choose a contract to continue",
   readingRules: "Reading resolution rules",
-  venueRetry: "Venue temporarily unavailable — retrying",
+  venueRetry: "Venue not responding, retrying",
   researchQueued: "Queued for research",
   reusing: "Reusing recent research",
   searching: "Searching sources",
   reading: "Reading sources",
   forecasting: "Writing the forecast",
-  researchRetry: "Research provider temporarily unavailable — retrying",
+  researchRetry: "Research provider not responding, retrying",
   pricing: "Checking current prices",
-  rulesChanged: "Resolution rules changed — researching again",
+  rulesChanged: "Rules changed, researching again",
 } as const;
 
 /** Every typed failure maps to exactly one recovery action shown in the UI. */

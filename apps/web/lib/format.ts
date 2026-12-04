@@ -22,8 +22,9 @@ export function formatUtc(iso: string | null | undefined): string {
 /** Show a decimal string exactly (no float rounding), padded to at least `minDp` places. */
 export function exact(value: string, minDp = 2): string {
   const neg = value.startsWith("-");
-  const [int, frac = ""] = (neg ? value.slice(1) : value).split(".");
-  const body = `${int}.${frac.padEnd(minDp, "0")}`;
+  const [int = "0", frac = ""] = (neg ? value.slice(1) : value).split(".");
+  const digits = frac.padEnd(minDp, "0");
+  const body = digits ? `${int}.${digits}` : int;
   return neg ? `−${body}` : body;
 }
 
@@ -48,14 +49,14 @@ export function roundDecimal(value: string, dp: number, minDp = 0): string {
  * The stored value stays exact; callers show it in a tooltip where it matters.
  */
 export function usd(value: string | null | undefined, minDp = 2, maxDp = minDp + 2): string {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "n/a";
   const s = exact(roundDecimal(value, maxDp, minDp), minDp);
   return s.startsWith("−") ? `−$${s.slice(1)}` : `$${s}`;
 }
 
 /** Probability string → percentage, e.g. "0.1234" → "12.34%". */
 export function pct(value: string | null | undefined): string {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "n/a";
   const n = Number(value) * 100;
   return `${Number.isInteger(n) ? n : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}%`;
 }

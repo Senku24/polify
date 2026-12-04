@@ -41,7 +41,7 @@ export interface StructuredResponse<T> {
 }
 
 export interface LlmProvider {
-  name: "anthropic" | "openai-compatible";
+  name: "anthropic" | "openai" | "openai-compatible";
   structured<T>(req: StructuredRequest<T>): Promise<StructuredResponse<T>>;
 }
 
@@ -110,7 +110,7 @@ export function parseStructured<T>(raw: string, schema: z.ZodType<T>): { value: 
 }
 
 export { AnthropicProvider } from "./llm/anthropic";
-export { OpenAICompatibleProvider } from "./llm/openai-compatible";
+export { OPENAI_BASE_URL, OpenAICompatibleProvider, OpenAIProvider } from "./llm/openai-compatible";
 export { llmCostUsd } from "./llm/pricing";
 export { FirecrawlSearch } from "./search/firecrawl";
 export { createProviders, type Providers } from "./factory";

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const num = (def: number) => z.coerce.number().default(def);
 
-const llmProvider = z.enum(["anthropic", "openai-compatible"]);
+const llmProvider = z.enum(["openai", "anthropic", "openai-compatible"]);
 
 export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -26,10 +26,12 @@ export const envSchema = z.object({
   RESEARCH_MIN_SOURCES: num(2),
   /** Reprice refuses (asks for fresh research) once the forecast is older than this. */
   FORECAST_REPRICE_MAX_H: num(24),
-  LLM_VISION_PROVIDER: llmProvider.default("anthropic"),
-  LLM_VISION_MODEL: z.string().default("claude-sonnet-5-5"),
-  LLM_FORECAST_PROVIDER: llmProvider.default("anthropic"),
-  LLM_FORECAST_MODEL: z.string().default("claude-opus-5-5"),
+  LLM_VISION_PROVIDER: llmProvider.default("openai"),
+  LLM_VISION_MODEL: z.string().default("gpt-5-mini"),
+  LLM_FORECAST_PROVIDER: llmProvider.default("openai"),
+  LLM_FORECAST_MODEL: z.string().default("gpt-5"),
+  OPENAI_API_KEY: z.string().trim().optional(),
+  OPENAI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
   ANTHROPIC_API_KEY: z.string().trim().optional(),
   OPENAI_COMPAT_BASE_URL: z.string().optional(),
   OPENAI_COMPAT_API_KEY: z.string().trim().optional(),

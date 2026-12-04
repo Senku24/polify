@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { AnthropicProvider, FirecrawlSearch, llmCostUsd, ProviderUnavailableError } from "../src/index";
+import { loadEnv } from "@polify/config";
+import { AnthropicProvider, createProviders, FirecrawlSearch, llmCostUsd, OpenAICompatibleProvider, OpenAIProvider, ProviderUnavailableError } from "../src/index";
 
 const Out = z.object({ answer: z.number().min(0).max(1) });
 const req = (model = "claude-opus-5-5") => ({
@@ -67,9 +68,90 @@ describe("anthropic provider", () => {
   });
 });
 
-function fakeFetch(status: number, body: unknown): typeof fetch {
-  return (async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })) as unknown as typeof fetch;
+function fakeFetch(status: number, body: unknown, seen: { url: string; body: any }[] = []): typeof fetch {
+  return (async (url: string, init: RequestInit) => {
+    seen.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
+    return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  }) as unknown as typeof fetch;
 }
+
+const completion = (content: string, extra: Record<string, unknown> = {}) => ({
+  model: "gpt-5-2025-08-07",
+  choices: [{ message: { content, refusal: null }, finish_reason: "stop" }],
+  usage: { prompt_tokens: 1000, completion_tokens: 500 },
+  ...extra,
+});
+
+describe("openai provider", () => {
+  test("gpt-5 gets reasoning parameters, strict json_schema and table pricing", async () => {
+    const seen: { url: string; body: any }[] = [];
+    const llm = new OpenAIProvider({ apiKey: "k", fetch: fakeFetch(200, completion('{"answer":0.25}'), seen) });
+    const res = await llm.structured({ ...req("gpt-5"), effort: "max" });
+    expect(res.value).toEqual({ answer: 0.25 });
+    expect(seen[0]!.url).toBe("https://api.openai.com/v1/chat/completions");
+    expect(seen[0]!.body).toMatchObject({
+      model: "gpt-5",
+      max_completion_tokens: 16_000,
+      reasoning_effort: "high",
+      response_format: { type: "json_schema", json_schema: { name: "out", strict: true } },
+    });
+    expect(seen[0]!.body.max_tokens).toBeUndefined();
+    expect(seen[0]!.body.messages[0].role).toBe("developer");
+    expect(res.usage.costUsd).toBeCloseTo(llmCostUsd("gpt-5", 1000, 500), 10);
+    expect(res.usage.costUsd).toBeGreaterThan(0);
+  });
+
+  test("bad keys and exhausted quota are permanent with the API's reason; rate limits are transient", async () => {
+    const auth = await new OpenAIProvider({ apiKey: "k", fetch: fakeFetch(401, { error: { code: "invalid_api_key", message: "Incorrect API key" } }) })
+      .structured(req("gpt-5"))
+      .catch((e) => e);
+    expect(auth).toBeInstanceOf(ProviderUnavailableError);
+    expect((auth as ProviderUnavailableError).transient).toBe(false);
+    expect((auth as Error).message).toContain("invalid_api_key");
+    const quota = await new OpenAIProvider({ apiKey: "k", fetch: fakeFetch(429, { error: { code: "insufficient_quota", message: "You exceeded your current quota" } }) })
+      .structured(req("gpt-5"))
+      .catch((e) => e);
+    expect((quota as ProviderUnavailableError).transient).toBe(false);
+    const limited = await new OpenAIProvider({ apiKey: "k", fetch: fakeFetch(429, { error: { code: "rate_limit_exceeded", message: "slow down" } }) })
+      .structured(req("gpt-5"))
+      .catch((e) => e);
+    expect((limited as ProviderUnavailableError).transient).toBe(true);
+  });
+
+  test("refusals and truncation are reported, not returned as data", async () => {
+    const refused = await new OpenAIProvider({ apiKey: "k", fetch: fakeFetch(200, { choices: [{ message: { content: null, refusal: "no" }, finish_reason: "stop" }] }) }).structured(req("gpt-5"));
+    expect(refused).toMatchObject({ value: null, refused: true });
+    const cut = await new OpenAIProvider({ apiKey: "k", fetch: fakeFetch(200, completion('{"ans', { choices: [{ message: { content: '{"ans' }, finish_reason: "length" }] })) }).structured(req("gpt-5"));
+    expect(cut.value).toBeNull();
+    expect(cut.issues[0]).toContain("token limit");
+  });
+
+  test("compatible endpoints keep max_tokens and are costed at zero", async () => {
+    const seen: { url: string; body: any }[] = [];
+    const llm = new OpenAICompatibleProvider({ baseUrl: "http://localhost:11434/v1/", fetch: fakeFetch(200, completion('{"answer":1}'), seen) });
+    const res = await llm.structured(req("gpt-5"));
+    expect(seen[0]!.url).toBe("http://localhost:11434/v1/chat/completions");
+    expect(seen[0]!.body.max_tokens).toBe(16_000);
+    expect(seen[0]!.body.reasoning_effort).toBeUndefined();
+    expect(res.usage.costUsd).toBe(0);
+  });
+});
+
+describe("provider factory", () => {
+  const base = { DATABASE_URL: "postgresql://x/y_test", FIRECRAWL_API_KEY: "fc" };
+  test("defaults to OpenAI gpt-5 and reports a missing OPENAI_API_KEY", () => {
+    const env = loadEnv({ ...base });
+    expect(env.LLM_FORECAST_PROVIDER).toBe("openai");
+    expect(env.LLM_FORECAST_MODEL).toBe("gpt-5");
+    expect(env.LLM_VISION_MODEL).toBe("gpt-5-mini");
+    expect(createProviders(env)).toMatchObject({ forecast: null, missing: ["OPENAI_API_KEY"] });
+    expect(createProviders(loadEnv({ ...base, OPENAI_API_KEY: " sk-test " })).forecast?.name).toBe("openai");
+  });
+  test("anthropic remains selectable", () => {
+    const p = createProviders(loadEnv({ ...base, LLM_FORECAST_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "a" }));
+    expect(p.forecast?.name).toBe("anthropic");
+  });
+});
 
 describe("firecrawl search", () => {
   const now = new Date("2026-12-03T00:00:00Z");

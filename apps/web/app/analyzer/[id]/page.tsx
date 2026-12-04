@@ -4,62 +4,97 @@ import Link from "next/link";
 import { BlockedView } from "@/components/BlockedView";
 import { CandidatePicker } from "@/components/CandidatePicker";
 import { ContractCard } from "@/components/ContractCard";
+import { Icon } from "@/components/Icon";
 import { Report } from "@/components/Report";
 import { RulesPanel } from "@/components/RulesPanel";
 import { useAnalysis } from "@/lib/useAnalysis";
+import { checkVenueUrl, VENUE_NAME } from "@/lib/venue";
 
 const STATE_LABEL: Record<string, string> = {
   queued: "Queued",
-  resolving: "Identifying the contract",
-  needs_selection: "Waiting for your choice",
+  resolving: "Finding the contract",
+  needs_selection: "Choose a contract to continue",
   researching: "Researching",
   pricing: "Checking current prices",
   ready: "Report ready",
   blocked: "Stopped",
-  failed: "Failed",
+  failed: "Stopped",
 };
+
+const RUNNING = ["queued", "resolving", "researching", "pricing"];
+
+function dotTone(state: string | undefined): string {
+  if (!state) return "";
+  if (RUNNING.includes(state)) return "dot-running";
+  if (state === "ready") return "dot-ready";
+  if (state === "needs_selection") return "dot-urgent";
+  if (state === "blocked" || state === "failed") return "dot-bad";
+  return "";
+}
 
 export default function AnalysisPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { status, error, refresh } = useAnalysis(id);
-  const stage = status ? (status.stage ?? STATE_LABEL[status.state]) : "Loading…";
+  const stage = status ? (status.stage ?? STATE_LABEL[status.state]) : error ? "" : "Loading";
+  const venue = status?.input.url ? checkVenueUrl(status.input.url) : null;
+  const venueName = venue?.ok ? VENUE_NAME[venue.venue] : "the venue";
 
   return (
     <main className="stack">
-      <nav className="small">
-        <Link href="/analyzer">← New analysis</Link>
+      <nav>
+        <Link href="/analyzer" className="back">
+          <Icon name="back" size={14} />
+          New analysis
+        </Link>
       </nav>
 
       {/* Polite live region: stage changes are announced without stealing focus. */}
-      <p className="stage" aria-live="polite" aria-atomic="true">
-        <span className={`dot ${status && ["queued", "resolving", "researching", "pricing"].includes(status.state) ? "pulse" : ""}`} aria-hidden="true" />
-        {stage}
-      </p>
+      {stage && (
+        <p className="stage" aria-live="polite" aria-atomic="true">
+          <span className={`dot ${dotTone(status?.state)}`} aria-hidden="true" />
+          <span key={stage} className="ease-in">
+            {stage}
+          </span>
+        </p>
+      )}
+
+      {!status && !error && (
+        <section className="card stack" aria-hidden="true">
+          <div className="skeleton" style={{ width: "30%", height: 12 }} />
+          <div className="skeleton" style={{ width: "80%", height: 22 }} />
+          <div className="skeleton" style={{ width: "55%", height: 12 }} />
+        </section>
+      )}
 
       {error?.status === 404 && (
-        <section className="card" role="alert">
-          <h2>Analysis not found</h2>
-          <p>It may belong to another account, or the link is incorrect.</p>
+        <section className="card stack" role="alert">
+          <h2>We couldn't find this analysis</h2>
+          <p className="small muted">The link may be wrong, or the analysis belongs to another account.</p>
+          <div>
+            <Link className="btn" href="/analyzer">
+              Start a new analysis
+            </Link>
+          </div>
         </section>
       )}
       {error?.status === 401 && (
-        <section className="card" role="alert">
-          <p>
-            <Link href={`/sign-in?next=/analyzer/${id}`}>Sign in</Link> to view this analysis.
-          </p>
+        <section className="card stack" role="alert">
+          <h2>Sign in to see this analysis</h2>
+          <div>
+            <Link className="btn" href={`/sign-in?next=/analyzer/${id}`}>
+              Sign in
+            </Link>
+          </div>
         </section>
       )}
-      {error && error.status !== 404 && error.status !== 401 && <p className="muted small">{error.message}</p>}
+      {error && error.status !== 404 && error.status !== 401 && (
+        <p className="small error" role="status">
+          {error.message}
+        </p>
+      )}
 
       {status && (status.state === "queued" || status.state === "resolving") && (
-        <section className="card stack">
-          <p>We're matching your link to the exact contract on the venue. You can leave this page and come back — the work continues.</p>
-          {status.input.url && (
-            <a href={status.input.url} target="_blank" rel="noreferrer noopener" className="truncate small">
-              {status.input.url}
-            </a>
-          )}
-        </section>
+        <p className="small muted">Finding the exact contract on {venueName}. You can close this page; the analysis keeps running.</p>
       )}
 
       {status?.state === "needs_selection" && (
@@ -68,13 +103,10 @@ export default function AnalysisPage({ params }: { params: Promise<{ id: string 
 
       {status && (status.state === "researching" || status.state === "pricing") && (
         <>
+          <p className="small muted">
+            Pricing {status.quantity.toLocaleString("en-US")} contracts. You can close this page; the report appears here when it's ready.
+          </p>
           <ContractCard contract={status.contract} />
-          <section className="card">
-            <p>
-              <strong>{status.state === "pricing" ? "Checking current prices" : "Research"}</strong> for {status.quantity.toLocaleString()} contracts. The
-              decision appears here when it's ready; refreshing won't start another job.
-            </p>
-          </section>
           {status.rules && <RulesPanel rules={status.rules} />}
         </>
       )}
@@ -86,9 +118,9 @@ export default function AnalysisPage({ params }: { params: Promise<{ id: string 
       )}
 
       {status && (
-        <p className="muted small">
+        <p className="meta">
           Request <span className="mono">{status.id}</span>
-          {status.input.url && (
+          {status.input.url && status.state !== "ready" && status.state !== "researching" && status.state !== "pricing" && (
             <>
               {" · "}
               <a href={status.input.url} target="_blank" rel="noreferrer noopener">

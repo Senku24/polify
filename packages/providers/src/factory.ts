@@ -1,6 +1,6 @@
 import type { Env } from "@polify/config";
 import { AnthropicProvider } from "./llm/anthropic";
-import { OpenAICompatibleProvider } from "./llm/openai-compatible";
+import { OpenAICompatibleProvider, OpenAIProvider } from "./llm/openai-compatible";
 import { FirecrawlSearch } from "./search/firecrawl";
 import type { LlmProvider, SearchProvider } from "./index";
 
@@ -11,7 +11,14 @@ export interface Providers {
   missing: string[];
 }
 
-function llmFor(kind: "anthropic" | "openai-compatible", env: Env): LlmProvider | null {
+const KEY_FOR: Record<Env["LLM_FORECAST_PROVIDER"], string> = {
+  openai: "OPENAI_API_KEY",
+  anthropic: "ANTHROPIC_API_KEY",
+  "openai-compatible": "OPENAI_COMPAT_BASE_URL",
+};
+
+function llmFor(kind: Env["LLM_FORECAST_PROVIDER"], env: Env): LlmProvider | null {
+  if (kind === "openai") return env.OPENAI_API_KEY ? new OpenAIProvider({ apiKey: env.OPENAI_API_KEY, baseUrl: env.OPENAI_BASE_URL }) : null;
   if (kind === "anthropic") return env.ANTHROPIC_API_KEY ? new AnthropicProvider({ apiKey: env.ANTHROPIC_API_KEY }) : null;
   return env.OPENAI_COMPAT_BASE_URL
     ? new OpenAICompatibleProvider({ baseUrl: env.OPENAI_COMPAT_BASE_URL, apiKey: env.OPENAI_COMPAT_API_KEY })
@@ -25,7 +32,7 @@ export function createProviders(env: Env): Providers {
     ? new FirecrawlSearch({ apiKey: env.FIRECRAWL_API_KEY, baseUrl: env.FIRECRAWL_API_URL, usdPerCredit: Number(env.FIRECRAWL_USD_PER_CREDIT) })
     : null;
   const missing: string[] = [];
-  if (!forecast) missing.push(env.LLM_FORECAST_PROVIDER === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_COMPAT_BASE_URL");
+  if (!forecast) missing.push(KEY_FOR[env.LLM_FORECAST_PROVIDER]);
   if (!search) missing.push("FIRECRAWL_API_KEY");
   return { forecast, search, missing };
 }

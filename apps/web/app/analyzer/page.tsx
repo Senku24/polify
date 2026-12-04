@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Flow } from "@/components/Flow";
+import { Icon } from "@/components/Icon";
 import { authClient } from "@/lib/auth-client";
 import { ApiError, createAnalysis } from "@/lib/api";
 import { clearDraft, loadDraft, newKey, saveDraft } from "@/lib/draft";
 import { checkVenueUrl, VENUE_NAME } from "@/lib/venue";
 
 const DEFAULT_QTY = "100";
+const MAX_QTY = 1_000_000;
 
 export default function AnalyzerPage() {
   const router = useRouter();
@@ -16,7 +19,9 @@ export default function AnalyzerPage() {
   const [key, setKey] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
   const restored = useRef(false);
+  const urlInput = useRef<HTMLInputElement>(null);
 
   // Restore an unsent draft (e.g. after the sign-in redirect).
   useEffect(() => {
@@ -37,8 +42,8 @@ export default function AnalyzerPage() {
 
   const check = useMemo(() => checkVenueUrl(url), [url]);
   const qty = Number(quantity);
-  const qtyValid = /^\d+$/.test(quantity) && qty > 0 && qty <= 1_000_000;
-  const canSubmit = check.ok && qtyValid && !submitting;
+  const qtyValid = /^\d+$/.test(quantity) && qty > 0 && qty <= MAX_QTY;
+  const urlProblem = !check.ok && (url !== "" || touched) ? check.message || "Paste a Polymarket or Kalshi link." : null;
 
   function onUrlChange(v: string) {
     setUrl(v);
@@ -53,7 +58,14 @@ export default function AnalyzerPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSubmit || !check.ok) return;
+    setTouched(true);
+    if (submitting) return;
+    if (!check.ok) {
+      urlInput.current?.focus();
+      return;
+    }
+    if (!qtyValid) return;
+    if (isPending) return;
     if (!session) {
       router.push("/sign-in?next=/analyzer");
       return;
@@ -70,92 +82,86 @@ export default function AnalyzerPage() {
         router.push("/sign-in?next=/analyzer");
         return;
       }
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : "The analysis didn't start. Try again.");
     }
   }
 
   return (
-    <main>
-      <h1>Analyze a prediction market</h1>
-      <p className="muted">
-        Paste a Polymarket or Kalshi link. We identify the exact contract, read its resolution rules, research the event and
-        evaluate both sides at prices available for your size.
-      </p>
+    <main className="stack-lg">
+      <div>
+        <h1>Is this market worth buying at your size?</h1>
+        <p className="lede">
+          Paste a Polymarket or Kalshi link. You get YES, NO or PASS, priced against the live order book and fees, with the evidence
+          behind it.
+        </p>
+      </div>
 
       <form className="card stack" onSubmit={onSubmit} noValidate>
         <div>
           <label htmlFor="url">Market link</label>
-          <input
-            id="url"
-            type="url"
-            inputMode="url"
-            placeholder="https://polymarket.com/event/…  or  https://kalshi.com/markets/…"
-            value={url}
-            onChange={(e) => onUrlChange(e.target.value)}
-            aria-describedby="url-help"
-            aria-invalid={url !== "" && !check.ok}
-            autoComplete="off"
-          />
-          <p id="url-help" className={url && !check.ok ? "error small" : "muted small"}>
-            {url && !check.ok ? check.message : "Event links with several contracts will ask you to choose one."}
+          <div className="field" data-invalid={urlProblem ? "true" : undefined}>
+            {check.ok && <span className="adorn">{VENUE_NAME[check.venue]}</span>}
+            <input
+              ref={urlInput}
+              id="url"
+              type="url"
+              inputMode="url"
+              placeholder="Paste a Polymarket or Kalshi link"
+              value={url}
+              onChange={(e) => onUrlChange(e.target.value)}
+              onBlur={() => url && setTouched(true)}
+              aria-describedby="url-hint"
+              aria-invalid={urlProblem ? true : undefined}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {url && (
+              <button type="button" className="clear" onClick={() => { onUrlChange(""); urlInput.current?.focus(); }} aria-label="Clear link">
+                <Icon name="clear" size={14} />
+              </button>
+            )}
+          </div>
+          <p id="url-hint" className={`hint ${urlProblem ? "error" : ""}`} aria-live="polite">
+            {urlProblem ?? (check.ok ? "If the event has several contracts, you'll pick one next." : "")}
           </p>
-        </div>
-
-        <div className="dropzone" aria-disabled="true">
-          <strong>Screenshot upload</strong>
-          <span className="muted small">Coming soon. For now, paste the market link.</span>
         </div>
 
         <div>
-          <label htmlFor="qty">Size (contracts)</label>
-          <input
-            id="qty"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            value={quantity}
-            onChange={(e) => onQuantityChange(e.target.value.replace(/[^\d]/g, ""))}
-            aria-describedby="qty-help"
-            aria-invalid={!qtyValid}
-            style={{ maxWidth: 200 }}
-          />
-          <p id="qty-help" className={qtyValid ? "muted small" : "error small"}>
-            {qtyValid
-              ? "Each contract pays $1 if it wins. Estimated cash cost is shown with the live quote."
-              : "Enter a whole number of contracts greater than zero."}
+          <label htmlFor="qty">Size</label>
+          <div className="field field-narrow" data-invalid={!qtyValid ? "true" : undefined}>
+            <input
+              id="qty"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={quantity}
+              onChange={(e) => onQuantityChange(e.target.value.replace(/[^\d]/g, ""))}
+              aria-describedby="qty-hint"
+              aria-invalid={!qtyValid || undefined}
+            />
+            <span className="adorn">contracts</span>
+          </div>
+          <p id="qty-hint" className={`hint ${qtyValid ? "" : "error"}`}>
+            {qtyValid ? (
+              <>
+                Pays <Flow value={qty} format={(v) => `$${v.toLocaleString("en-US")}`} /> if your side wins. The cost comes from the live order book.
+              </>
+            ) : (
+              `Enter a whole number of contracts from 1 to ${MAX_QTY.toLocaleString("en-US")}.`
+            )}
           </p>
         </div>
 
-        {check.ok && (
-          <div className="preview" aria-live="polite">
-            <span className="badge">{VENUE_NAME[check.venue]}</span>
-            <a href={check.url} target="_blank" rel="noreferrer noopener" className="truncate">
-              {check.url}
-            </a>
-            <button type="button" className="link" onClick={() => onUrlChange("")}>
-              Remove
-            </button>
-          </div>
-        )}
-
         {error && (
-          <p className="error" role="alert">
+          <p className="error small" role="alert">
             {error}
           </p>
         )}
 
-        <div className="row">
-          <button type="submit" disabled={!canSubmit} aria-busy={submitting}>
-            {submitting ? "Starting…" : "Analyze"}
+        <div className="actions">
+          <button type="submit" className="btn" disabled={submitting || !qtyValid} aria-busy={submitting} style={{ minWidth: 148 }}>
+            {submitting ? "Starting…" : "Analyze market"}
           </button>
-          {!isPending && !session && <span className="muted small">You'll be asked to sign in. Your draft is kept.</span>}
-          {session && (
-            <span className="muted small">
-              Signed in as {session.user.email} ·{" "}
-              <button type="button" className="link" onClick={() => authClient.signOut()}>
-                Sign out
-              </button>
-            </span>
-          )}
+          {!isPending && !session && <span className="small muted">You'll sign in next. Your link and size are kept.</span>}
         </div>
       </form>
     </main>

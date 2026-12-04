@@ -93,7 +93,7 @@ Better Auth mounted at `/api/auth/*`. Web proxies `/api/*` to the API via Next.j
 **Phase 4 — Production sign-off:** settlement worker + Brier/baseline metrics, ops metrics (queue delay, provider latency/cost, match corrections, citation failures, stale-quote rate), rate limits + spend caps, Render (api, worker, Postgres) + Vercel + R2 deploy config, Playwright desktop/mobile e2e on both venues, owner-isolation tests, live adapter smoke tests separate from fixtures.
 
 ## Key environment variables
-`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `API_ORIGIN`, `R2_*` (account, bucket, keys), `FIRECRAWL_API_KEY`, `LLM_VISION_PROVIDER/MODEL`, `LLM_FORECAST_PROVIDER/MODEL` (default Claude Sonnet 5.5 / Opus 5.5), `ANTHROPIC_API_KEY`, `OPENAI_COMPAT_BASE_URL/API_KEY`, `POLYMARKET_GAMMA_URL`, `POLYMARKET_CLOB_URL`, `KALSHI_API_URL`, policy thresholds (`POLICY_MIN_POINT_EDGE`, `POLICY_MAX_QUOTE_AGE_S`, ...), `RESEARCH_SPEND_CAP_USD`.
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `API_ORIGIN`, `R2_*` (account, bucket, keys), `FIRECRAWL_API_KEY`, `LLM_VISION_PROVIDER/MODEL`, `LLM_FORECAST_PROVIDER/MODEL` (default OpenAI gpt-5; vision gpt-5-mini), `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY` with provider `anthropic`), `OPENAI_COMPAT_BASE_URL/API_KEY`, `POLYMARKET_GAMMA_URL`, `POLYMARKET_CLOB_URL`, `KALSHI_API_URL`, policy thresholds (`POLICY_MIN_POINT_EDGE`, `POLICY_MAX_QUOTE_AGE_S`, ...), `RESEARCH_SPEND_CAP_USD`.
 
 ## Verification
 - `bun test` across packages: decision fixture + edge cases, fill/fee math (Kalshi complement + rounding), queue leases/retries/crash recovery, idempotency (same key/same payload, 409 on change), stale selection 409, owner isolation.
