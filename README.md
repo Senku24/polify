@@ -1,6 +1,22 @@
 # Polify: Market Analyzer
 
-Paste a Polymarket or Kalshi link and get a YES, NO or PASS decision for a chosen position size. The analyzer identifies the exact contract, freezes its settlement rules, researches the event with dated sources, forecasts a probability, and prices both sides against the live order book and fees. Every report is immutable and reproducible from its stored inputs.
+Paste a Polymarket or Kalshi link and get a YES, NO or PASS decision for a chosen position size.
+
+![Polify report: a NO verdict with the edge after fees and the all-in cost](docs/screenshots/04-report.png)
+
+## About
+
+Polify is a decision tool for prediction markets. The analyzer identifies the exact contract, freezes its settlement rules, researches the event with dated sources, forecasts a probability, and prices both sides against the live order book and fees. Every report is immutable and reproducible from its stored inputs.
+
+### Features
+
+- **Exact contract resolution:** a Polymarket or Kalshi link resolves to one binary contract, and multi-contract events ask you to pick one.
+- **Frozen settlement rules:** the rules are stored with a version hash, so a later change on the venue is detected.
+- **Dated research:** sources come from Firecrawl search and are kept only if published before the evidence cutoff.
+- **Cited forecasts:** the LLM gives a probability with a range, and every claim must cite evidence IDs or the forecast is flagged or abstains.
+- **Order-book pricing:** both sides are priced at your size by walking the live book, with venue fees and a conservative edge at the low end of the range.
+- **Immutable reports:** each revision keeps its inputs, so a report can be reproduced, and a stale quote pauses the signal until you refresh it.
+- **Pluggable providers:** OpenAI by default, or Anthropic or any OpenAI-compatible endpoint.
 
 ## How it works
 
@@ -12,6 +28,26 @@ Paste a Polymarket or Kalshi link and get a YES, NO or PASS decision for a chose
 6. **Publish** a revision with a verdict: YES, NO, PASS, or research only.
 
 A quote older than the policy limit pauses the signal until you refresh it. Refreshing reuses the research; starting fresh research sets a new evidence cutoff.
+
+## Screenshots
+
+| Sign in | Paste a market link |
+| --- | --- |
+| ![Sign-in page](docs/screenshots/01-sign-in.png) | ![Analyzer with a Kalshi link and a size of 100 contracts](docs/screenshots/02-analyzer.png) |
+| **Research in progress** | **Pick a contract from a multi-contract event** |
+| ![Analysis page while the forecast is being written, with the frozen rules shown](docs/screenshots/03-in-progress.png) | ![Contract picker for a six-contract Kalshi event](docs/screenshots/08-choose-contract.png) |
+
+**Both sides priced at your size, after fees**
+
+![Table comparing YES and NO: probability, average entry, fees, all-in cost and edge](docs/screenshots/05-both-sides.png)
+
+**Forecast with cited claims, and the sources behind it**
+
+![Forecast card with a 4% estimate, its range, claims citing evidence IDs, contrary evidence and missing information](docs/screenshots/06-forecast.png)
+
+![Sources card listing the cited evidence](docs/screenshots/07-sources.png)
+
+These screenshots come from a local run of the full stack (web, API, worker and Postgres). The venue data is the recorded Kalshi fixtures in `fixtures/venues`, and research and forecasting used local stand-in providers, so the forecast text and the "Sample source" entries are placeholders, not real analysis.
 
 ## Stack
 
